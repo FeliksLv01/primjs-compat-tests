@@ -1,6 +1,6 @@
 # PrimJS compatibility tests
 
-Standalone JavaScript regression cases for differences observed between PrimJS and upstream QuickJS. Each file runs directly in either engine or Node.js and prints `PASS` when the expected behavior is present. On a mismatch it reports the expected and actual values and exits with an error.
+Standalone JavaScript regression cases for differences observed between PrimJS and upstream QuickJS. Each script in `cases/` runs directly in either engine or Node.js and prints `PASS` when the expected behavior is present. On a mismatch it reports the expected and actual values and exits with an error.
 
 | Script | Expected behavior | Observed in PrimJS |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ Standalone JavaScript regression cases for differences observed between PrimJS a
 | [match-all-global.js](cases/match-all-global.js) | A global regexp finds both ticket IDs. A regexp without the global flag raises `TypeError`. | The non-global regexp silently returns the first match. |
 | [array-from-iterator.js](cases/array-from-iterator.js) | `Array.from` and `Uint8Array.from` accept a null iterator on an array-like input, read an iterator getter once, and propagate a failing `next()` without calling `return()`. | The null case throws, the getter runs twice, and the failing iterator is closed. |
 | [string-padding.js](cases/string-padding.js) | With target length `2 ** 30`, an empty filler preserves the original string. A filler object's conversion runs and can throw its own error. | `padStart` and `padEnd` throw `InternalError` before converting the filler. |
+| [unicode-letter.js](cases/unicode-letter.js) | Unicode letter categories match 𰻞 (U+30EDE). | Both letter tests return false. |
 
 ## Run
 
@@ -30,9 +31,22 @@ done
 exit "$status"
 ```
 
+## Real-library reproduction
+
+[change-case 5.4.4](libraries/change-case/check.mjs) uses Unicode letter matching to preserve words in identifiers. Its `kebabCase("西安 𰻞𰻞面")` returns `"西安-面"` in PrimJS. QuickJS and Node.js preserve both ideographs. Build the published library and the test into one script, then run that same file in each engine:
+
+```sh
+cd libraries/change-case
+npm ci
+npm run build
+/path/to/primjs/out/Default_snapshot/qjs dist/check.js
+/path/to/quickjs/qjs dist/check.js
+node dist/check.js
+```
+
 ## Verified builds
 
-Tested on arm64 macOS on 2026-12-01. Both PrimJS builds reproduced all four differences. The four scripts passed on QuickJS and Node.js.
+Tested on arm64 macOS on 2026-12-01. Both PrimJS builds reproduced all five standalone differences. The five scripts passed on QuickJS and Node.js.
 
 | Engine | Tested revision |
 | --- | --- |
