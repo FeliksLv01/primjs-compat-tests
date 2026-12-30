@@ -1,0 +1,8 @@
+[submodule "vendor/primjs"]
+	path = vendor/primjs
+	url = https://github.com/lynx-family/primjs.git
+	branch = develop
+[submodule "vendor/quickjs"]
+	path = vendor/quickjs
+	url = https://github.com/bellard/quickjs.git
+	branch = master
